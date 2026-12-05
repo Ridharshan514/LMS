@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { ROLE_ROUTES, useAuth } from './components/AuthContext';
+import { ROLE_ROUTES, useAuth } from './components/authState';
 import PortfolioShowcase from './pages/PortfolioShowcase';
 
 export default function App() {

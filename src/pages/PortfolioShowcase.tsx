@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Shield, BookOpen, Calculator, Users, Lock, CheckCircle2, Clock } from 'lucide-react';
-import { ROLE_ROUTES, useAuth } from '../components/AuthContext';
+import { ROLE_ROUTES, useAuth } from '../components/authState';
 import { computeRecordingAccess } from '../lib/recordingAccess';
 import { mergeExamAttempt, remainingExamSeconds } from '../lib/examAttempts';
 import { authRetryDelay } from '../lib/authRetry';
