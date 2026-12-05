@@ -26,7 +26,8 @@ export const canAccessSession = (
     student: Student,
     sessionId: string,
     isRecording: boolean = false,
-    batchStatus?: Batch['status']
+    batchStatus?: Batch['status'],
+    now: number = Date.now()
 ): boolean => {
     const effectiveAccessMode = getEffectiveAccessMode(sessionAccessMode, batchStatus);
 
@@ -49,10 +50,10 @@ export const canAccessSession = (
             // Restriction: Cannot watch recordings under provisional access
             if (isRecording) return false;
 
-            // Restriction: Expiry check (if set)
+            // Restriction: Expiry check (fail closed on malformed dates)
             if (student.provisional_access_expiry) {
                 const expiry = new Date(student.provisional_access_expiry).getTime();
-                if (Date.now() > expiry) return false;
+                if (Number.isNaN(expiry) || now > expiry) return false;
             }
 
             return true;
@@ -62,7 +63,7 @@ export const canAccessSession = (
     // 3. Date-based Provisional Access (no specific classes, just expiry date)
     if (student.access_status === 'allowed' && student.provisional_access_expiry) {
         const expiry = new Date(student.provisional_access_expiry).getTime();
-        if (Date.now() <= expiry) {
+        if (!Number.isNaN(expiry) && now <= expiry) {
             // Active date-based provisional: allow live access only, no recordings
             if (isRecording) return false;
             return true;
