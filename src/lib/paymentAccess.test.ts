@@ -46,7 +46,17 @@ describe('paymentAccess rules', () => {
     expect(canAccessSession('inst1_or_above', 'reg_paid', provisional, 's-other', false, 'active', NOW)).toBe(false);
   });
 
-  it('fails closed on expired or malformed provisional expiry dates', () => {
+  it('fails closed on missing, blank, expired, or malformed provisional expiry dates', () => {
+    const missing = makeStudent({
+      payment_status: 'reg_paid',
+      provisional_session_ids: ['s-live'],
+      provisional_access_expiry: undefined,
+    });
+    const blank = makeStudent({
+      payment_status: 'reg_paid',
+      provisional_session_ids: ['s-live'],
+      provisional_access_expiry: '   ',
+    });
     const expired = makeStudent({
       payment_status: 'reg_paid',
       provisional_session_ids: ['s-live'],
@@ -58,6 +68,8 @@ describe('paymentAccess rules', () => {
       provisional_access_expiry: 'not-a-real-date',
     });
 
+    expect(canAccessSession('inst1_or_above', 'reg_paid', missing, 's-live', false, 'active', NOW)).toBe(false);
+    expect(canAccessSession('inst1_or_above', 'reg_paid', blank, 's-live', false, 'active', NOW)).toBe(false);
     expect(canAccessSession('inst1_or_above', 'reg_paid', expired, 's-live', false, 'active', NOW)).toBe(false);
     expect(canAccessSession('inst1_or_above', 'reg_paid', malformed, 's-live', false, 'active', NOW)).toBe(false);
   });
@@ -68,9 +80,15 @@ describe('paymentAccess rules', () => {
       access_status: 'allowed',
       provisional_access_expiry: '2026-10-20T00:00:00Z',
     });
+    const blankDate = makeStudent({
+      payment_status: 'not_paid',
+      access_status: 'allowed',
+      provisional_access_expiry: '   ',
+    });
 
     expect(canAccessSession('inst1_or_above', 'not_paid', allowed, 's1', false, 'active', NOW)).toBe(true);
     expect(canAccessSession('inst1_or_above', 'not_paid', allowed, 's1', true, 'active', NOW)).toBe(false);
+    expect(canAccessSession('inst1_or_above', 'not_paid', blankDate, 's1', false, 'active', NOW)).toBe(false);
   });
 
   it('returns readable labels for known access modes and falls back for unknown modes', () => {
