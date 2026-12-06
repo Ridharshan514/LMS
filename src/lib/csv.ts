@@ -2,8 +2,9 @@
 export function csvCell(value: unknown): string {
     let s = value === null || value === undefined ? '' : String(value);
     const trimmed = s.trimStart();
-    const isPlainNumber = /^-?\d+(\.\d+)?$/.test(trimmed);
-    if (!isPlainNumber && (/^[\t\r\n]/.test(s) || /^[=+\-@]/.test(trimmed))) {
+    const hasLeadingControl = /^[\t\r\n]/.test(s);
+    const isPlainNumber = /^-?\d+(\.\d+)?$/.test(s);
+    if (hasLeadingControl || (!isPlainNumber && /^[=+\-@]/.test(trimmed))) {
         s = `'${s}`;
     }
     return `"${s.replace(/"/g, '""')}"`;

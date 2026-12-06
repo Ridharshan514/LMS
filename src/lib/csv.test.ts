@@ -27,8 +27,11 @@ describe('csv formula injection protection and quoting', () => {
     expect(csvCell('\n=1+1')).toBe('"\'\n=1+1"');
   });
 
-  it('neutralizes formulas disguised with leading spaces', () => {
+  it('neutralizes formulas disguised with leading spaces or control-prefixed numbers', () => {
     expect(csvCell('  =HYPERLINK("https://example.com")')).toBe('"\'  =HYPERLINK(""https://example.com"")"');
+    expect(csvCell('\t-42')).toBe('"\'\t-42"');
+    expect(csvCell('\r\n-10')).toBe('"\'\r\n-10"');
+    expect(csvCell(' -5')).toBe('"\' -5"');
   });
 
   it('joins multiple cells into a single CSV row', () => {
